@@ -28,10 +28,10 @@ export async function POST(req: Request) {
 
   const name = String(body.name ?? '').trim().slice(0, 60);
   const city = SHOP.cities.includes(body.city) || body.city === 'Autre ville' ? body.city : '';
-  const reference = `LS-${Date.now().toString(36).slice(-5).toUpperCase()}${Math.floor(Math.random() * 36).toString(36).toUpperCase()}`;
+  const reference = `GS-${Date.now().toString(36).slice(-5).toUpperCase()}${Math.floor(Math.random() * 36).toString(36).toUpperCase()}`;
   await q(
     `INSERT INTO orders (reference, items, total_fcfa, has_unpriced, customer_name, city, client_hash) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
     [reference, JSON.stringify(lines), lines.reduce((s, l) => s + (l.price ?? 0) * l.qty, 0), lines.some((l) => l.price == null), name || null, city || null, client],
   );
-  return NextResponse.json({ reference, url: waLink(orderMessage(reference, lines, name, city)) });
+  return NextResponse.json({ reference, url: waLink(orderMessage(reference, lines, name, city), SHOP.phones.find((p) => p.wa === body.wa)?.wa) });
 }

@@ -35,15 +35,14 @@ export default function ProductPanel({ product: p }: { product: Product }) {
       <div className="info">
         <h1>{p.title}</h1>
         <p className="price">{fcfa(p.price)}</p>
-        <h2>Pointures</h2>
+        <h2>Taille ou pointure</h2>
         {p.sizes.length ? (
-          <div className="chips wrap" role="group" aria-label="Choisir une pointure">
+          <div className="chips wrap" role="group" aria-label="Choisir une taille">
             {p.sizes.map((s) => <button key={s} className="chip size" aria-pressed={size === s} onClick={() => { setSize(s); setWarn(false); }}>{s}</button>)}
           </div>
         ) : <p className="muted">{ASK}</p>}
-        {warn && <p className="error" role="alert">Choisissez d’abord votre pointure.</p>}
-        <h2>Description</h2>
-        <p>{p.description ?? <span className="muted">{ASK}</span>}</p>
+        {warn && <p className="error" role="alert">Choisissez d’abord votre taille.</p>}
+        {p.description && <><h2>Description</h2><p>{p.description}</p></>}
         <div className="actions">
           <button className="btn" onClick={addToCart} disabled={busy}>{busy ? 'Ajouté au panier' : 'Ajouter au panier'}</button>
           <a className="btn wa" data-wa data-product={p.id} target="_blank" rel="noopener"

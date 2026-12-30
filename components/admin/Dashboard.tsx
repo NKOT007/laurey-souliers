@@ -48,7 +48,7 @@ export default function Dashboard() {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4l2-2Zm4 4a2 2 0 0 0 4 0" /></svg>
             {fresh.length > 0 && <b className="badge">{fresh.length}</b>}
           </button>
-          <button className="icon-btn avatar" onClick={() => toggle('me')} aria-expanded={drop === 'me'} aria-label="Profil Laurey">L</button>
+          <button className="icon-btn avatar" onClick={() => toggle('me')} aria-expanded={drop === 'me'} aria-label="Profil Golden Shop">G</button>
           <button className="icon-btn" onClick={() => toggle('menu')} aria-expanded={drop === 'menu'} aria-label="Menu">
             <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
@@ -56,7 +56,7 @@ export default function Dashboard() {
         {drop && (
           <div className="drop">
             {drop === 'bell' && (fresh.length ? fresh.slice(0, 6).map((o) => <button key={o.id} onClick={() => go('orders')}>Commande {o.reference}{o.city ? `, ${o.city}` : ''}</button>) : <p>Aucune nouvelle commande.</p>)}
-            {drop === 'me' && <><p><strong>Laurey</strong><br />Gérante, Meiganga</p><button onClick={logout}>Se déconnecter</button></>}
+            {drop === 'me' && <><p><strong>Golden Shop</strong><br />Gérante, Meiganga</p><button onClick={logout}>Se déconnecter</button></>}
             {drop === 'menu' && <>{(Object.keys(VIEWS) as View[]).map((v) => <button key={v} onClick={() => go(v)}>{VIEWS[v]}</button>)}<a href="/">Voir la boutique</a><button onClick={logout}>Se déconnecter</button></>}
           </div>
         )}
@@ -104,7 +104,7 @@ function Orders({ orders, reload, setError }: { orders: Order[]; reload: () => v
       {orders.map((o) => (
         <article key={o.id} className="row-block">
           <header><strong>{o.reference}</strong><time dateTime={o.createdAt}>{new Date(o.createdAt).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time></header>
-          <ul>{o.items.map((l, i) => <li key={i}>{l.qty} × {l.title}, pointure {l.size ?? 'à confirmer'}</li>)}</ul>
+          <ul>{o.items.map((l, i) => <li key={i}>{l.qty} × {l.title}{l.size ? `, taille ${l.size}` : ''}</li>)}</ul>
           <p>{o.total ? fcfa(o.total) : 'Prix à confirmer'}{o.total > 0 && o.hasUnpriced ? ' + articles à confirmer' : ''}<br /><span className="muted">{[o.name, o.city].filter(Boolean).join(', ') || 'Cliente non renseignée'}</span></p>
           <label className="field">Statut
             <select value={o.status} onChange={(e) => api(`/api/admin/orders/${o.id}`, json('PATCH', { status: e.target.value })).then(reload).catch((x) => setError(x.message))}>

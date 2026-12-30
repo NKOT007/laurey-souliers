@@ -1,6 +1,6 @@
-# LAUREY SOULIERS
+# Golden Shop
 
-Boutique de chaussures femme à Meiganga (Adamaoua, Cameroun). PWA installable, commandes sur WhatsApp (+237 699 48 31 38), espace d'administration mobile.
+Chaussures, sacs et lingerie pour femmes à Meiganga (Adamaoua, Cameroun). PWA installable, commandes sur WhatsApp (683 54 66 95 et 698 48 31 38), espace d'administration mobile.
 
 ## Structure
 
@@ -52,6 +52,6 @@ npm run dev
 
 ## À savoir
 
-- Le monogramme (`components/Logo.tsx`, `public/brand/monogram.svg`) est à remplacer par le fichier officiel ; relancer ensuite `npm run icons`.
+- Après une modification de `public/brand/monogram.svg`, relancer `npm run icons`.
 - Les photos sont stockées dans Neon : environ quelques milliers de photos tiennent dans l'offre gratuite de 1 Go.
 - « Ventes estimées » additionne les commandes marquées « Confirmée et livrée » sur 30 jours.

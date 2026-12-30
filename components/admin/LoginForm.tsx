@@ -18,7 +18,7 @@ export default function LoginForm() {
     <main className="login">
       <form onSubmit={submit} className="panel">
         <Monogram size={64} />
-        <h1>Espace Laurey</h1>
+        <h1>Espace Golden Shop</h1>
         <label className="field">Mot de passe<input type="password" name="password" required autoComplete="current-password" autoFocus /></label>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>

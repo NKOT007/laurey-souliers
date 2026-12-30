@@ -75,9 +75,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {children}
       <footer className="foot">
         <Wordmark size={28} />
-        <p>Chaussures femme à {SHOP.city}, région de l’{SHOP.region}, Cameroun.</p>
-        <p>Expéditions interurbaines vers Ngaoundéré, Garoua, Bertoua, Yaoundé et Douala, confirmées sur WhatsApp.</p>
-        <p><a data-wa href={waLink(`Bonjour ${SHOP.name}, j'ai une question.`)}>{SHOP.phone}</a></p>
+        <p>Chaussures, sacs et lingerie pour femmes, à {SHOP.city}, région de l’{SHOP.region}, Cameroun.</p>
+        <p>{SHOP.delivery}</p>
+        {SHOP.phones.map((p) => <p key={p.wa}><a data-wa href={waLink(`Bonjour ${SHOP.name}, j'ai une question.`, p.wa)}>WhatsApp {p.label}</a></p>)}
       </footer>
       {!path.startsWith('/produit') && (
         <a data-wa className="wa-fab" href={waLink(`Bonjour ${SHOP.name}, j'aimerais un conseil pour la pointure ou la livraison.`)} target="_blank" rel="noopener" aria-label="Conseil pointure et livraison sur WhatsApp">
@@ -108,6 +108,7 @@ function CartSheet({ items, setItems, close }: { items: CartItem[]; setItems: Re
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState('');
+  const [wa, setWa] = useState(SHOP.phones[0].wa);
   const total = items.reduce((s, i) => s + (i.price ?? 0) * i.qty, 0);
   const qty = (i: CartItem, d: number) => setItems((l) => l.map((x) => (same(x, i) ? { ...x, qty: Math.min(9, x.qty + d) } : x)).filter((x) => x.qty > 0));
 
@@ -122,14 +123,14 @@ function CartSheet({ items, setItems, close }: { items: CartItem[]; setItems: Re
     setBusy(true); setError('');
     let url: string;
     try {
-      const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, name, city }) });
+      const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, name, city, wa }) });
       const data = await res.json();
       if (res.status === 409 || res.status === 400) { setError(data.error); setBusy(false); return; }
       if (!res.ok) throw new Error();
       url = data.url;
     } catch {
       // Réseau faible ou base indisponible : la commande part quand même sur WhatsApp.
-      url = waLink(orderMessage(null, items, name.trim(), city));
+      url = waLink(orderMessage(null, items, name.trim(), city), wa);
     }
     track('whatsapp_click');
     setSent(url); setBusy(false);
@@ -147,22 +148,23 @@ function CartSheet({ items, setItems, close }: { items: CartItem[]; setItems: Re
             <button className="btn ghost-btn" onClick={() => { setItems([]); close(); }}>C’est envoyé, vider le panier</button>
           </div>
         ) : !items.length ? (
-          <p className="muted">Votre panier est vide. Choisissez une paire dans la collection.</p>
+          <p className="muted">Votre panier est vide. Choisissez un article dans la collection.</p>
         ) : (
           <>
             <ul className="lines">
               {items.map((i) => (
                 <li key={i.id + i.size}>
                   {i.image ? <img src={i.image} alt="" width={64} height={80} /> : <span />}
-                  <div><strong>{i.title}</strong><span className="muted">Pointure {i.size ?? 'à confirmer'}</span><span>{fcfa(i.price)}</span></div>
-                  <div className="qty"><button onClick={() => qty(i, -1)} aria-label="Retirer une paire">−</button><span>{i.qty}</span><button onClick={() => qty(i, 1)} aria-label="Ajouter une paire">+</button></div>
+                  <div><strong>{i.title}</strong>{i.size && <span className="muted">Taille {i.size}</span>}<span>{fcfa(i.price)}</span></div>
+                  <div className="qty"><button onClick={() => qty(i, -1)} aria-label="Retirer un article">−</button><span>{i.qty}</span><button onClick={() => qty(i, 1)} aria-label="Ajouter un article">+</button></div>
                 </li>
               ))}
             </ul>
             <label className="field">Votre nom (facultatif)<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" /></label>
             <label className="field">Ville de livraison<select value={city} onChange={(e) => setCity(e.target.value)}>{[...SHOP.cities, 'Autre ville'].map((c) => <option key={c}>{c}</option>)}</select></label>
             <p className="total"><span>Total</span><strong>{total ? fcfa(total) : 'À confirmer'}</strong></p>
-            <p className="muted small">Frais d’expédition et disponibilité confirmés sur WhatsApp.</p>
+            <label className="field">Numéro de la boutique<select value={wa} onChange={(e) => setWa(e.target.value)}>{SHOP.phones.map((p) => <option key={p.wa} value={p.wa}>{p.label}</option>)}</select></label>
+            <p className="muted order-note">{SHOP.delivery}</p>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="btn wa" onClick={order} disabled={busy}><WaIcon /> {busy ? 'Préparation…' : 'Passer la commande'}</button>
           </>

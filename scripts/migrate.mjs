@@ -9,5 +9,6 @@ if (!url) {
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 await client.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
+await (await import('./seed.mjs')).seed(client);
 await client.end();
 console.log('Schéma Neon à jour.');

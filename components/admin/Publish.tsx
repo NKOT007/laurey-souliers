@@ -70,15 +70,15 @@ export default function Publish({ categories, reload }: { categories: Category[]
         </div>
       ) : (
         <>
-          <p className="muted small">Tournez autour de la chaussure et prenez 12 à 36 photos dans l’ordre. Elles sont classées par nom de fichier.</p>
+          <p className="muted small">Tournez autour de l’article et prenez 12 à 36 photos dans l’ordre. Elles sont classées par nom de fichier.</p>
           <label className="shot wide"><span>{sequence.length ? `${sequence.length} photos choisies` : 'Choisir les photos'}</span>
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setSequence([...(e.target.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).slice(0, 36).map(shot))} />
           </label>
         </>
       )}
-      <label className="field">Titre<input name="title" required maxLength={90} placeholder="Escarpin noir verni" /></label>
+      <label className="field">Titre<input name="title" required maxLength={90} placeholder="Sandale noire à brides" /></label>
       <label className="field">Prix en FCFA (facultatif)<input name="price" inputMode="numeric" /></label>
-      <label className="field">Pointures (facultatif)<input name="sizes" placeholder="37 38 39 40" /></label>
+      <label className="field">Tailles ou pointures (facultatif)<input name="sizes" placeholder="37 38 39 · S M L · 90B" /></label>
       <label className="field">Description courte (facultative)<textarea name="description" rows={3} maxLength={600} /></label>
       <label className="field">Famille
         <select name="categoryId"><option value="">Sans famille</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>

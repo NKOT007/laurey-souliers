@@ -46,7 +46,7 @@ export default function Catalogue({ products, categories }: { products: Product[
     return () => io.disconnect();
   }, [shown]);
 
-  const families = categories.filter((c) => c.visible && products.some((p) => p.categoryId === c.id));
+  const families = categories.filter((c) => c.visible);
   const remember = () => { try { sessionStorage.setItem('ls:scroll', String(window.scrollY)); sessionStorage.setItem('ls:from', '1'); } catch {} };
 
   return (
@@ -65,7 +65,7 @@ export default function Catalogue({ products, categories }: { products: Product[
         </div>
       )}
       {!shown.length ? (
-        <p className="empty">{products.length ? 'Aucun modèle ne correspond. Essayez un autre mot ou écrivez-nous sur WhatsApp.' : 'La collection se prépare. Demandez les modèles disponibles sur WhatsApp.'}</p>
+        <p className="empty">{products.length ? (f.search ? 'Aucun article ne correspond. Essayez un autre mot.' : 'Bientôt disponible. Demandez-nous les modèles sur WhatsApp.') : 'La collection se prépare. Demandez les modèles disponibles sur WhatsApp.'}</p>
       ) : (
         <ul className="grid" ref={grid}>
           {shown.map((p, i) => (

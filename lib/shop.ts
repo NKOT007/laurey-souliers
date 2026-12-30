@@ -1,14 +1,19 @@
 export const SHOP = {
-  name: 'LAUREY SOULIERS',
+  name: 'Golden Shop',
+  slogan: 'Chic et belle, l’élégance dans le détail',
+  delivery: 'Livraison à Meiganga en 30 minutes. Expédition partout, aux frais du client.',
   city: 'Meiganga',
   region: 'Adamaoua',
-  phone: '+237 699 48 31 38',
-  wa: '237699483138',
+  // Les deux numéros reçoivent les commandes.
+  phones: [
+    { label: '683 54 66 95', wa: '237683546695' },
+    { label: '698 48 31 38', wa: '237698483138' },
+  ],
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://laurey-souliers.vercel.app',
   cities: ['Meiganga', 'Ngaoundéré', 'Garoua', 'Bertoua', 'Yaoundé', 'Douala'],
 };
 export const ASK = 'À voir sur WhatsApp';
-export const waLink = (text: string) => `https://wa.me/${SHOP.wa}?text=${encodeURIComponent(text)}`;
+export const waLink = (text: string, wa: string = SHOP.phones[0].wa) => `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
 export const fcfa = (n: number | null | undefined) =>
   n == null ? ASK : `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} FCFA`;
 
@@ -20,7 +25,7 @@ export function orderMessage(ref: string | null, lines: Line[], name: string, ci
   return [
     `Bonjour ${SHOP.name}, je souhaite commander${ref ? ` (réf. ${ref})` : ''} :`,
     '',
-    ...lines.map((l) => `• ${l.qty} × ${l.title}, pointure ${l.size ?? 'à confirmer'}, ${l.price == null ? 'prix à confirmer' : fcfa(l.price * l.qty)}`),
+    ...lines.map((l) => `• ${l.qty} × ${l.title}${l.size ? `, taille ${l.size}` : ''}, ${l.price == null ? 'prix à confirmer' : fcfa(l.price * l.qty)}`),
     '',
     total ? `Total${open ? ' (hors articles à confirmer)' : ''} : ${fcfa(total)}` : 'Total : à confirmer',
     name ? `Nom : ${name}` : null,

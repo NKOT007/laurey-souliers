@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: 'Modèle indisponible' };
   return {
     title: `${p.title} à Meiganga`,
-    description: p.description ?? `${p.title}, chaussure femme chez ${SHOP.name}, Meiganga (Adamaoua).`,
+    description: p.description ?? `${p.title}, chez ${SHOP.name}, Meiganga (Adamaoua).`,
     alternates: { canonical: `/produit/${p.slug}` },
     openGraph: p.images[0] ? { images: [`/api/images/${p.images[0]}`] } : undefined,
   };
