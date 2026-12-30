@@ -3,7 +3,7 @@
  * puis pose de l'article sur le fond beige de la boutique.
  */
 const SIZE = 320;
-const BG = '#ede4d6';
+const BG = '#f7e3e5';
 let session: Promise<any> | null = null;
 
 async function load() {
@@ -88,8 +88,8 @@ export async function cutout(file: Blob): Promise<Blob> {
   g.translate(600, dy + dh - 4);
   g.scale(dw * 0.5, 34);
   const shade = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-  shade.addColorStop(0, 'rgba(105,85,65,.34)');
-  shade.addColorStop(1, 'rgba(105,85,65,0)');
+  shade.addColorStop(0, 'rgba(122,50,70,.3)');
+  shade.addColorStop(1, 'rgba(122,50,70,0)');
   g.fillStyle = shade;
   g.fillRect(-1, -1, 2, 2);
   g.restore();

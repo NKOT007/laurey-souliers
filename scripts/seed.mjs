@@ -19,5 +19,18 @@ export async function seed(db) {
       await db.query('INSERT INTO product_images (product_id, full_webp, thumb_webp) VALUES ($1,$2,$3)', [p.id, full, thumb]);
     }
   }
+  // Nouveau fond rose pour les deux premières photos.
+  const pink = await db.query("INSERT INTO seeds VALUES ('golden-shop-rose') ON CONFLICT DO NOTHING");
+  if (pink.rowCount && !first.rowCount) {
+    for (const [slug, name] of [['sandale-noire-a-brides', 'sandale-noire'], ['escarpin-leopard', 'escarpin-leopard']]) {
+      const { rows: [p] } = await db.query('SELECT id FROM products WHERE slug = $1', [slug]);
+      if (!p) continue;
+      const file = await readFile(new URL(`../seed/${name}.jpg`, import.meta.url));
+      const full = await sharp(file).webp({ quality: 84 }).toBuffer();
+      const thumb = await sharp(file).resize(600, 750, { fit: 'cover' }).webp({ quality: 78 }).toBuffer();
+      await db.query('DELETE FROM product_images WHERE product_id = $1', [p.id]);
+      await db.query('INSERT INTO product_images (product_id, full_webp, thumb_webp) VALUES ($1,$2,$3)', [p.id, full, thumb]);
+    }
+  }
   await db.query('COMMIT');
 }

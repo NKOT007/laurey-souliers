@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { fcfa, orderMessage, SHOP, waLink } from '@/lib/shop';
+import InstallButton from './InstallButton';
 import { Wordmark } from './Logo';
 import { track } from './track';
 
@@ -67,6 +68,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={{ add }}>
       <header className="bar glass">
         <Link href="/" aria-label={`${SHOP.name}, accueil`}><Wordmark /></Link>
+        <InstallButton />
         <button ref={cartRef} className="icon-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>
           {count > 0 && <b className="badge">{count}</b>}
