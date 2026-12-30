@@ -7,7 +7,7 @@ Chaussures, sacs et lingerie pour femmes à Meiganga (Adamaoua, Cameroun). PWA i
 ```
 app/                  pages et routes API (Next.js, App Router)
   page.tsx            catalogue
-  produit/[slug]/     fiche : vue multi-angles / 360° et zoom
+  produit/[slug]/     fiche : jusqu’à 4 photos et zoom
   admin/              connexion et tableau de bord
   api/                commandes, statistiques, images, administration
 components/           Shell (panier), Catalogue, Viewer, ProductPanel, admin/
@@ -22,7 +22,7 @@ scripts/              migration et génération des icônes
 | Route | Méthodes | Accès |
 |---|---|---|
 | `/api/orders` | POST : enregistre la commande, renvoie le lien wa.me | public |
-| `/api/events` | POST : visite, vue, rotation, zoom, panier, clic WhatsApp | public |
+| `/api/events` | POST : visite, vue, zoom, panier, clic WhatsApp | public |
 | `/api/images/[id]` | GET : photo WebP (`?t=1` pour la vignette) | public |
 | `/api/admin/login`, `logout` | POST | mot de passe |
 | `/api/admin/overview` | GET : indicateurs, commandes, palmarès, modèles | admin |

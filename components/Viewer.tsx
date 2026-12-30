@@ -5,54 +5,19 @@ import { track } from './track';
 export default function Viewer({ images, title, productId }: { images: string[]; title: string; productId: string }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
-  const [tilt, setTilt] = useState<{ y: number; x: number } | null>(null);
-  const drag = useRef<{ x: number; y: number; from: number; moved: boolean } | null>(null);
-  const counted = useRef(false);
-  const n = images.length;
   const full = (i: number) => `/api/images/${images[i]}`;
 
-  useEffect(() => { images.forEach((id) => { new Image().src = `/api/images/${id}`; }); }, [images]);
-
-  function go(i: number) {
-    const next = ((i % n) + n) % n;
-    if (next !== index && !counted.current) { counted.current = true; track('rotation', productId); }
-    setIndex(next);
-  }
-  if (!n) return <div className="stage empty">Photos à voir sur WhatsApp</div>;
+  if (!images.length) return <div className="stage empty">Photos à voir sur WhatsApp</div>;
 
   return (
     <div>
-      <div
-        className="stage" tabIndex={0} role="group" aria-label={`Vue ${index + 1} sur ${n}. Glissez ou utilisez les flèches pour tourner.`}
-        onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(index - 1); if (e.key === 'ArrowRight') go(index + 1); }}
-        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, from: index, moved: false }; e.currentTarget.setPointerCapture(e.pointerId); }}
-        onPointerMove={(e) => {
-          const d = drag.current; if (!d) return;
-          if (n < 2) {
-            // Une seule photo : elle pivote en perspective sous le doigt.
-            const w = e.currentTarget.clientWidth, dx = e.clientX - d.x, dy = e.clientY - d.y;
-            if (Math.abs(dx) > 8) { d.moved = true; if (!counted.current) { counted.current = true; track('rotation', productId); } }
-            setTilt({ y: Math.max(-50, Math.min(50, (dx / w) * 110)), x: Math.max(-14, Math.min(14, (-dy / w) * 40)) });
-            return;
-          }
-          const step = e.currentTarget.clientWidth / Math.max(n, 6);
-          const dx = e.clientX - d.x;
-          if (Math.abs(dx) > 8) d.moved = true;
-          go(d.from - Math.trunc(dx / step));
-        }}
-        onPointerUp={() => { if (drag.current && !drag.current.moved) setZoom(true); drag.current = null; setTilt(null); }}
-        onPointerCancel={() => { drag.current = null; setTilt(null); }}
-      >
-        <div className={n < 2 && !tilt ? 'turn sway' : 'turn'} style={tilt ? { transform: `rotateY(${tilt.y}deg) rotateX(${tilt.x}deg) scale(1.05)` } : undefined}>
-          <img src={full(index)} alt={`${title}, vue ${index + 1}`} draggable={false} id="viewer-img" />
-        </div>
-        <span className="hint glass">{n > 8 ? 'Glissez pour tourner à 360°' : n > 1 ? 'Glissez pour changer d’angle' : 'Glissez pour faire pivoter'}</span>
-      </div>
+      <button type="button" className="stage" onClick={() => setZoom(true)} aria-label={`Agrandir la photo de ${title}`}>
+        <img src={full(index)} alt={`${title}, photo ${index + 1}`} draggable={false} id="viewer-img" />
+      </button>
       <div className="thumbs">
-        {n > 1 && n <= 8 && images.map((id, i) => (
-          <button key={id} aria-pressed={i === index} aria-label={`Vue ${i + 1}`} onClick={() => go(i)}><img src={`/api/images/${id}?t=1`} alt="" width={52} height={65} /></button>
+        {images.length > 1 && images.map((id, i) => (
+          <button key={id} aria-pressed={i === index} aria-label={`Photo ${i + 1}`} onClick={() => setIndex(i)}><img src={`/api/images/${id}?t=1`} alt="" width={52} height={65} /></button>
         ))}
-        {n > 8 && <input type="range" min={0} max={n - 1} value={index} onChange={(e) => go(+e.target.value)} aria-label="Angle de vue" />}
         <button className="link zoom-btn" onClick={() => setZoom(true)}>Zoom matières</button>
       </div>
       {zoom && <Zoom src={full(index)} alt={title} onClose={() => setZoom(false)} onOpen={() => track('zoom', productId)} />}

@@ -80,8 +80,8 @@ export default function Dashboard() {
             <button className="btn" onClick={() => go('publish')}>Publier un modèle</button>
             <h2>Palmarès</h2>
             {data.top.length ? (
-              <table><thead><tr><th>Modèle</th><th>Vues</th><th>Rotations</th></tr></thead>
-                <tbody>{data.top.map((t) => <tr key={t.id}><td>{t.title}</td><td>{t.views}</td><td>{t.rotations}</td></tr>)}</tbody></table>
+              <table><thead><tr><th>Modèle</th><th>Vues</th></tr></thead>
+                <tbody>{data.top.map((t) => <tr key={t.id}><td>{t.title}</td><td>{t.views}</td></tr>)}</tbody></table>
             ) : <p className="muted">Le classement apparaît dès les premières consultations.</p>}
           </>
         ) : view === 'publish' ? (

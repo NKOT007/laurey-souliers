@@ -1,10 +1,11 @@
 'use client';
 import { useRef, useState } from 'react';
 import type { Category } from '@/lib/data';
+import { cutout } from '@/lib/cutout';
 import { api, json } from './Dashboard';
 
-const ANGLES = ['Face', 'Profil', 'Arrière', 'Dessus'];
-type Shot = { file: File; url: string };
+const SLOTS = ['Photo 1', 'Photo 2', 'Photo 3', 'Photo 4'];
+type Shot = { file: File; url: string; cut?: Blob; cutUrl?: string; busy?: boolean; failed?: boolean };
 
 /** Réduit la photo sur le téléphone avant l'envoi (réseau mobile). */
 async function shrink(file: File): Promise<Blob> {
@@ -19,15 +20,39 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 export default function Publish({ categories, reload }: { categories: Category[]; reload: () => void }) {
-  const [mode, setMode] = useState<'angles' | 'sequence'>('angles');
-  const [angles, setAngles] = useState<(Shot | null)[]>([null, null, null, null]);
-  const [sequence, setSequence] = useState<Shot[]>([]);
+  const [photos, setPhotos] = useState<(Shot | null)[]>([null, null, null, null]);
+  const [auto, setAuto] = useState(true);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
   const form = useRef<HTMLFormElement>(null);
-  const shot = (file: File): Shot => ({ file, url: URL.createObjectURL(file) });
-  const shots = mode === 'angles' ? (angles.filter(Boolean) as Shot[]) : sequence;
+  const shots = photos.filter(Boolean) as Shot[];
+  const preparing = auto && shots.some((s) => s.busy);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+
+  const update = (url: string, patch: Partial<Shot>) => setPhotos((list) => list.map((s) => (s?.url === url ? { ...s, ...patch } : s)));
+  /** Les photos sont détourées l'une après l'autre pour ménager le téléphone. */
+  function prepare(file: File, url: string) {
+    update(url, { busy: true, failed: false });
+    queue.current = queue.current.then(async () => {
+      try {
+        const cut = await cutout(file);
+        update(url, { cut, cutUrl: URL.createObjectURL(cut), busy: false });
+      } catch (x) {
+        console.warn(x);
+        update(url, { busy: false, failed: true });
+      }
+    });
+  }
+  function choose(i: number, file: File) {
+    const url = URL.createObjectURL(file);
+    setPhotos((list) => list.map((s, j) => (j === i ? { file, url } : s)));
+    if (auto) setTimeout(() => prepare(file, url));
+  }
+  function toggle(on: boolean) {
+    setAuto(on);
+    if (on) shots.filter((s) => !s.cut && !s.busy).forEach((s) => prepare(s.file, s.url));
+  }
 
   async function publish(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,14 +64,14 @@ export default function Publish({ categories, reload }: { categories: Category[]
       for (const [i, s] of shots.entries()) {
         setProgress(`Envoi de la photo ${i + 1} sur ${shots.length}…`);
         const body = new FormData();
-        body.append('photo', await shrink(s.file), 'photo.jpg');
+        body.append('photo', auto && s.cut ? s.cut : await shrink(s.file), 'photo.jpg');
         images.push((await api('/api/admin/images', { method: 'POST', body })).id);
       }
       setProgress('Publication…');
       const { slug } = await api('/api/admin/products', json('POST', { ...fields, images }));
       setDone(slug);
-      shots.forEach((s) => URL.revokeObjectURL(s.url));
-      setAngles([null, null, null, null]); setSequence([]); form.current?.reset(); reload();
+      shots.forEach((s) => { URL.revokeObjectURL(s.url); if (s.cutUrl) URL.revokeObjectURL(s.cutUrl); });
+      setPhotos([null, null, null, null]); form.current?.reset(); setAuto(true); reload();
     } catch (x) {
       setError((x as Error).message);
     } finally { setProgress(''); }
@@ -55,27 +80,21 @@ export default function Publish({ categories, reload }: { categories: Category[]
   return (
     <form onSubmit={publish} ref={form}>
       <h1>Publication express</h1>
-      <div className="chips">
-        <button type="button" className="chip" aria-pressed={mode === 'angles'} onClick={() => setMode('angles')}>4 angles</button>
-        <button type="button" className="chip" aria-pressed={mode === 'sequence'} onClick={() => setMode('sequence')}>Séquence 360°</button>
-      </div>
-      {mode === 'angles' ? (
-        <div className="shots">
-          {ANGLES.map((label, i) => (
+      <div className="shots">
+        {SLOTS.map((label, i) => {
+          const s = photos[i];
+          return (
             <label key={label} className="shot">
-              {angles[i] ? <img src={angles[i]!.url} alt={label} /> : <span>{label}</span>}
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) setAngles((a) => a.map((v, j) => (j === i ? shot(f) : v))); }} />
+              {s ? <img src={auto && s.cutUrl ? s.cutUrl : s.url} alt={label} /> : <span>{label}</span>}
+              {auto && s?.busy && <em className="glass shot-note">Préparation du fond…</em>}
+              {auto && s?.failed && <em className="glass shot-note">Fond conservé</em>}
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) choose(i, f); e.target.value = ''; }} />
             </label>
-          ))}
-        </div>
-      ) : (
-        <>
-          <p className="muted small">Tournez autour de l’article et prenez 12 à 36 photos dans l’ordre. Elles sont classées par nom de fichier.</p>
-          <label className="shot wide"><span>{sequence.length ? `${sequence.length} photos choisies` : 'Choisir les photos'}</span>
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setSequence([...(e.target.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).slice(0, 36).map(shot))} />
-          </label>
-        </>
-      )}
+          );
+        })}
+      </div>
+      <label className="auto-bg"><input type="checkbox" checked={auto} onChange={(e) => toggle(e.target.checked)} /> Mettre automatiquement sur le fond de la boutique</label>
+      <p className="muted small">Vérifiez l’aperçu. Le décor est retiré, mais pas une main ou un pied qui porte l’article : photographiez-le seul.</p>
       <label className="field">Titre<input name="title" required maxLength={90} placeholder="Sandale noire à brides" /></label>
       <label className="field">Prix en FCFA (facultatif)<input name="price" inputMode="numeric" /></label>
       <label className="field">Tailles ou pointures (facultatif)<input name="sizes" placeholder="37 38 39 · S M L · 90B" /></label>
@@ -85,7 +104,7 @@ export default function Publish({ categories, reload }: { categories: Category[]
       </label>
       {error && <p className="error" role="alert">{error}</p>}
       {done && <p className="success" role="status">Publié en direct. <a className="link" href={`/produit/${done}`}>Voir la fiche</a></p>}
-      <button className="btn" disabled={!!progress}>{progress || 'Publier en direct'}</button>
+      <button className="btn" disabled={!!progress || preparing}>{progress || (preparing ? 'Préparation des photos…' : 'Publier en direct')}</button>
     </form>
   );
 }
