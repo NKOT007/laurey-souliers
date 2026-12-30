@@ -8,7 +8,8 @@ type Filters = { search: string; category: number; sort: 'new' | 'asc' | 'desc' 
 const INITIAL: Filters = { search: '', category: 0, sort: 'new' };
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-export default function Catalogue({ products, categories }: { products: Product[]; categories: Category[] }) {
+export default function Catalogue({ products, categories, children }: { products: Product[]; categories: Category[]; children?: React.ReactNode }) {
+  const tools = useRef<HTMLDivElement>(null);
   const [f, setF] = useState(INITIAL);
   const [ready, setReady] = useState(false);
   const grid = useRef<HTMLUListElement>(null);
@@ -41,7 +42,7 @@ export default function Catalogue({ products, categories }: { products: Product[
   }, [products, f]);
 
   useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('lift', e.intersectionRatio > 0.6)), { threshold: [0, 0.6, 1], rootMargin: '-6% 0px -10% 0px' });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { e.target.classList.toggle('lift', e.intersectionRatio > 0.6); if (e.isIntersecting) e.target.classList.add('seen'); }), { threshold: [0, 0.6, 1], rootMargin: '-6% 0px -10% 0px' });
     grid.current?.querySelectorAll('li').forEach((li) => io.observe(li));
     return () => io.disconnect();
   }, [shown]);
@@ -49,21 +50,27 @@ export default function Catalogue({ products, categories }: { products: Product[
   const families = categories.filter((c) => c.visible);
   const remember = () => { try { sessionStorage.setItem('ls:scroll', String(window.scrollY)); sessionStorage.setItem('ls:from', '1'); } catch {} };
 
+  const pick = (category: number) => {
+    setF((v) => ({ ...v, category }));
+    if (category) requestAnimationFrame(() => tools.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  };
+
   return (
     <section id="collection" aria-label="Collection">
-      <div className="tools">
+      {families.length > 0 && (
+        <div className="chips cats glass" role="group" aria-label="Catégories">
+          {[{ id: 0, name: 'Tout' }, ...families].map((c) => (
+            <button key={c.id} className="chip" aria-pressed={f.category === c.id} onClick={() => pick(c.id)}>{c.name}</button>
+          ))}
+        </div>
+      )}
+      {children}
+      <div className="tools" ref={tools}>
         <input type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle" value={f.search} onChange={(e) => setF({ ...f, search: e.target.value })} />
         <select aria-label="Trier" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value as Filters['sort'] })}>
           <option value="new">Nouveautés</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option>
         </select>
       </div>
-      {families.length > 0 && (
-        <div className="chips" role="group" aria-label="Familles">
-          {[{ id: 0, name: 'Tout' }, ...families].map((c) => (
-            <button key={c.id} className="chip" aria-pressed={f.category === c.id} onClick={() => setF({ ...f, category: c.id })}>{c.name}</button>
-          ))}
-        </div>
-      )}
       {!shown.length ? (
         <p className="empty">{products.length ? (f.search ? 'Aucun article ne correspond. Essayez un autre mot.' : 'Bientôt disponible. Demandez-nous les modèles sur WhatsApp.') : 'La collection se prépare. Demandez les modèles disponibles sur WhatsApp.'}</p>
       ) : (

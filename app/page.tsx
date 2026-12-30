@@ -16,6 +16,7 @@ export default async function Home() {
         image: `${SHOP.url}/icons/icon-512.png`, currenciesAccepted: 'XAF',
         address: { '@type': 'PostalAddress', addressLocality: 'Meiganga', addressRegion: 'Adamaoua', addressCountry: 'CM' },
       }} />
+      <Catalogue products={products} categories={categories}>
       <div className="intro">
         <div className="brand-hero">
           <Wordmark size={76} />
@@ -24,7 +25,7 @@ export default async function Home() {
         <h1>La féminité jusque dans le détail</h1>
         <p>Chaussures, sacs et lingerie choisis pour les femmes qui aiment se sentir belles, du premier pas jusqu’à l’intime. {SHOP.delivery}</p>
       </div>
-      <Catalogue products={products} categories={categories} />
+      </Catalogue>
     </main>
   );
 }
