@@ -1,9 +1,9 @@
 /**
  * Détourage sur le téléphone de la gérante (modèle U²-Net « p », licence Apache 2.0),
- * puis pose de l'article sur le fond beige de la boutique.
+ * puis pose de l'article sur le fond gris clair de la boutique.
  */
 const SIZE = 320;
-const BG = '#f7e3e5';
+const BG = '#f5f5f7';
 let session: Promise<any> | null = null;
 
 async function load() {
@@ -88,8 +88,8 @@ export async function cutout(file: Blob): Promise<Blob> {
   g.translate(600, dy + dh - 4);
   g.scale(dw * 0.5, 34);
   const shade = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-  shade.addColorStop(0, 'rgba(122,50,70,.3)');
-  shade.addColorStop(1, 'rgba(122,50,70,0)');
+  shade.addColorStop(0, 'rgba(0,0,0,.2)');
+  shade.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = shade;
   g.fillRect(-1, -1, 2, 2);
   g.restore();

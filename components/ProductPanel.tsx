@@ -30,7 +30,6 @@ export default function ProductPanel({ product: p }: { product: Product }) {
 
   return (
     <main className="product">
-      <button className="link back" onClick={back}>Retour à la collection</button>
       <Viewer images={p.images} title={p.title} productId={p.id} />
       <div className="info">
         <h1>{p.title}</h1>

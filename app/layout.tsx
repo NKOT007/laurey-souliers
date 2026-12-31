@@ -1,6 +1,4 @@
-import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/cormorant-garamond/600.css';
-import '@fontsource-variable/jost';
+import '@fontsource-variable/inter';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import Shell from '@/components/Shell';
@@ -17,7 +15,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Golden Shop', statusBarStyle: 'default' },
   openGraph: { type: 'website', locale: 'fr_CM', siteName: SHOP.name, description, images: ['/icons/icon-512.png'] },
 };
-export const viewport: Viewport = { themeColor: '#fdf1f2', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

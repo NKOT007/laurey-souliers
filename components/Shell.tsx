@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { fcfa, orderMessage, SHOP, waLink } from '@/lib/shop';
+import Guide, { replayGuide } from './Guide';
 import InstallButton from './InstallButton';
 import { Wordmark } from './Logo';
 import { track } from './track';
@@ -22,6 +23,12 @@ export function WaIcon({ size = 20 }: { size?: number }) {
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const router = useRouter();
+  function back() {
+    let from = false;
+    try { sessionStorage.setItem('ls:restore', '1'); from = !!sessionStorage.getItem('ls:from'); } catch {}
+    if (from && history.length > 1) router.back(); else router.push('/#collection');
+  }
   const [items, setItems] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
@@ -67,7 +74,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={{ add }}>
       <header className="bar glass">
-        <Link href="/" aria-label={`${SHOP.name}, accueil`}><Wordmark /></Link>
+        {path.startsWith('/produit')
+          ? <button className="nav-back" onClick={back}>‹ Boutique</button>
+          : <Link href="/" className="brand">{SHOP.name}</Link>}
         <InstallButton />
         <button ref={cartRef} className="icon-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>
@@ -79,8 +88,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Wordmark size={28} />
         <p>Chaussures, sacs et lingerie pour femmes, à {SHOP.city}, région de l’{SHOP.region}, Cameroun.</p>
         <p>{SHOP.delivery}</p>
+        <p>{SHOP.slogan}.</p>
         {SHOP.phones.map((p) => <p key={p.wa}><a data-wa href={waLink(`Bonjour ${SHOP.name}, j'ai une question.`, p.wa)}>WhatsApp {p.label}</a></p>)}
+        {path === '/' && <p><button className="replay" onClick={replayGuide}>Revoir le guide</button></p>}
       </footer>
+      {path === '/' && <Guide />}
       {!path.startsWith('/produit') && (
         <a data-wa className="wa-fab" href={waLink(`Bonjour ${SHOP.name}, j'aimerais un conseil pour la pointure ou la livraison.`)} target="_blank" rel="noopener" aria-label="Conseil pointure et livraison sur WhatsApp">
           <WaIcon size={24} />
