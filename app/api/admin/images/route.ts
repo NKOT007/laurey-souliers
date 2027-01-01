@@ -11,7 +11,7 @@ export const POST = admin(async (req: Request) => {
     // Réencodage en WebP : oriente la photo, retire les métadonnées (dont le GPS).
     const src = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 40_000_000 }).rotate();
     full = await src.clone().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
-    thumb = await src.clone().resize(600, 750, { fit: 'cover' }).webp({ quality: 74 }).toBuffer();
+    thumb = await src.clone().resize(900, 1200, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 74 }).toBuffer();
   } catch {
     return NextResponse.json({ error: "Ce fichier n'est pas une photo lisible." }, { status: 400 });
   }

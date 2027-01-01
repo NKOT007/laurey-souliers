@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { fcfa, orderMessage, SHOP, waLink } from '@/lib/shop';
 import Guide, { replayGuide } from './Guide';
 import InstallButton from './InstallButton';
-import { Wordmark } from './Logo';
+import { Monogram, Wordmark } from './Logo';
 import { track } from './track';
 
 export type CartItem = { id: string; slug: string; title: string; price: number | null; size: string | null; image: string | null; qty: number };
@@ -76,7 +76,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <header className="bar glass">
         {path.startsWith('/produit')
           ? <button className="nav-back" onClick={back}>‹ Boutique</button>
-          : <Link href="/" className="brand">{SHOP.name}</Link>}
+          : <Link href="/" className="brand"><Monogram size={30} />{SHOP.name}</Link>}
         <InstallButton />
         <button ref={cartRef} className="icon-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>

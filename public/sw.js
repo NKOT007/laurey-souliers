@@ -1,4 +1,4 @@
-const V = 'gs-v3';
+const V = 'gs-v4';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(['/offline.html', '/icons/icon-192.png'])).then(() => self.skipWaiting()));
 });

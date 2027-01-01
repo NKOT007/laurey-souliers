@@ -15,12 +15,7 @@ export default async function Home() {
         image: `${SHOP.url}/icons/icon-512.png`, currenciesAccepted: 'XAF',
         address: { '@type': 'PostalAddress', addressLocality: 'Meiganga', addressRegion: 'Adamaoua', addressCountry: 'CM' },
       }} />
-      <Catalogue products={products} categories={categories}>
-        <div className="intro">
-          <h1>Boutique.</h1>
-          <p>La féminité jusque dans le détail. Livrée à {SHOP.city} en 30 minutes.</p>
-        </div>
-      </Catalogue>
+      <Catalogue products={products} categories={categories} />
     </main>
   );
 }

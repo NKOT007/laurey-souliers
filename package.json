@@ -14,7 +14,7 @@
     "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/dm-sans": "^6.0.2",
     "next": "^16.5.3",
     "pg": "^8.23.1",
     "react": "^19.3.1",
