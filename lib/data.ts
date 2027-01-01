@@ -13,13 +13,13 @@ const SELECT = `
          COALESCE((SELECT array_agg(i.id::text ORDER BY i.position) FROM product_images i WHERE i.product_id = p.id), '{}') AS images
   FROM products p`;
 
-/** La vitrine reste affichable si la base n'est pas encore reliée ou ne répond pas. */
+/** Sans base reliée, la vitrine reste affichable. Si la base ne répond pas, l'erreur
+    remonte : la dernière page en cache continue d'être servie. */
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  if (!hasDb()) return fallback;
-  try { return await fn(); } catch (e) { console.error('db', e); return fallback; }
+  return hasDb() ? fn() : fallback;
 }
 
-export const listProducts = () => safe(() => q<Product>(`${SELECT} WHERE p.published ORDER BY p.created_at DESC LIMIT 300`), []);
+export const listProducts = () => safe(() => q<Product>(`${SELECT} WHERE p.published ORDER BY p.created_at DESC LIMIT 1500`), []);
 export const getProduct = (slug: string) =>
   safe(async () => (await q<Product>(`${SELECT} WHERE p.published AND p.slug = $1`, [slug]))[0] ?? null, null);
 export const listCategories = () =>

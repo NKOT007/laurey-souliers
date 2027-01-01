@@ -21,7 +21,7 @@ export function useRestoreScroll(ready: boolean) {
   }, [ready]);
 }
 
-export default function ProductGrid({ products }: { products: Product[] }) {
+export default function ProductGrid({ products, layout = 'compact' }: { products: Product[]; layout?: 'compact' | 'teaser' }) {
   const grid = useRef<HTMLUListElement>(null);
   // Les articles apparaissent en douceur quand on arrive dessus.
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
     return () => { io.disconnect(); items.forEach((li) => li.classList.remove('wait')); };
   }, [products]);
   return (
-    <ul className="grid" ref={grid}>
+    <ul className={`grid ${layout}`} ref={grid}>
       {products.map((p, i) => (
         <li key={p.id}>
           <Link href={`/produit/${p.slug}`} onClick={remember}>

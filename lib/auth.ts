@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { cookies, headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 
@@ -36,7 +37,13 @@ export async function clientHash() {
 export function admin<A extends unknown[]>(handler: (...args: A) => Promise<Response>) {
   return async (...args: A) => {
     if (!(await isAdmin())) return NextResponse.json({ error: 'Session expirée, reconnectez-vous.' }, { status: 401 });
-    try { return await handler(...args); }
+    try {
+      const res = await handler(...args);
+      const req = args[0];
+      // Un changement de la gérante apparaît tout de suite dans la boutique.
+      if (res.ok && req instanceof Request && req.method !== 'GET' && !req.url.includes('/api/admin/images')) revalidatePath('/', 'layout');
+      return res;
+    }
     catch (e) {
       console.error('admin', e);
       return NextResponse.json({ error: "L'enregistrement a échoué. Vérifiez la base de données puis réessayez." }, { status: 500 });

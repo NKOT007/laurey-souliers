@@ -6,8 +6,10 @@ import { getProduct } from '@/lib/data';
 import { JsonLd } from '@/lib/jsonld';
 import { SHOP } from '@/lib/shop';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 const load = cache(getProduct);
+// Chaque fiche est fabriquée à la première visite puis servie depuis le cache.
+export const generateStaticParams = () => [];
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

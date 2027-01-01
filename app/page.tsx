@@ -3,7 +3,7 @@ import { listCategories, listProducts } from '@/lib/data';
 import { JsonLd } from '@/lib/jsonld';
 import { SHOP } from '@/lib/shop';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function Home() {
   const [products, categories] = await Promise.all([listProducts(), listCategories()]);

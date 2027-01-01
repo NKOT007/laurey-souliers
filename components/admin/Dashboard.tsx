@@ -54,7 +54,9 @@ export default function Dashboard() {
 
       <main>
         {error && <p className="error" role="alert">{error}</p>}
-        {!data ? !error && <p className="muted">Chargement…</p> : view === 'home' ? (
+        {/* Toujours présent : un envoi de photos continue même si on change d'écran. */}
+        {data && <div hidden={view !== 'publish'}><Publish categories={data.categories} products={data.products} reload={load} /></div>}
+        {!data ? !error && <p className="muted">Chargement…</p> : view === 'publish' ? null : view === 'home' ? (
           <>
             <h1>Les 30 derniers jours</h1>
             <dl className="kpis">
@@ -63,15 +65,13 @@ export default function Dashboard() {
               <div><dt>Ventes estimées</dt><dd>{fcfa(data.kpi.sales)}</dd><small>{fcfa(data.kpi.pending)} en cours</small></div>
               <div><dt>Modèles actifs</dt><dd>{data.kpi.active}</dd></div>
             </dl>
-            <button className="btn" onClick={() => go('publish')}>Publier un modèle</button>
+            <button className="btn" onClick={() => go('publish')}>Publier des articles</button>
             <h2>Palmarès</h2>
             {data.top.length ? (
               <table><thead><tr><th>Modèle</th><th>Vues</th></tr></thead>
                 <tbody>{data.top.map((t) => <tr key={t.id}><td>{t.title}</td><td>{t.views}</td></tr>)}</tbody></table>
             ) : <p className="muted">Le classement apparaît dès les premières consultations.</p>}
           </>
-        ) : view === 'publish' ? (
-          <Publish categories={data.categories} reload={load} />
         ) : view === 'orders' ? (
           <Orders orders={data.orders} reload={load} setError={setError} />
         ) : view === 'products' ? (

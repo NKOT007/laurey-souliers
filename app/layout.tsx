@@ -19,8 +19,10 @@ export const viewport: Viewport = { themeColor: '#f6f1e6', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
-      <body><Shell>{children}</Shell></body>
+    <html lang="fr" suppressHydrationWarning>
+      <body>
+        {/* L'accueil animé ne passe qu'une fois par ouverture. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('gs:splash'))document.documentElement.classList.add('nosplash');else sessionStorage.setItem('gs:splash','1')}catch(e){}" }} /><Shell>{children}</Shell></body>
     </html>
   );
 }

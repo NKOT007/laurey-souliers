@@ -73,6 +73,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const count = items.reduce((s, i) => s + i.qty, 0);
   return (
     <Ctx.Provider value={{ add }}>
+      <div className="splash" aria-hidden="true">
+        <Monogram size={112} />
+        <p>Bienvenue chez<strong>{SHOP.name}</strong></p>
+      </div>
       <header className="bar glass">
         {path.startsWith('/produit')
           ? <button className="nav-back" onClick={back}>‹ Boutique</button>

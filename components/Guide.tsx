@@ -37,7 +37,9 @@ export default function Guide() {
     addEventListener(EVENT, start);
     let seen = false;
     try { seen = !!localStorage.getItem(KEY); } catch {}
-    const t = seen ? undefined : setTimeout(start, 700);
+    // On laisse d'abord finir l'animation de bienvenue.
+    const splash = !document.documentElement.classList.contains('nosplash');
+    const t = seen ? undefined : setTimeout(start, splash ? 2000 : 700);
     return () => { removeEventListener(EVENT, start); clearTimeout(t); };
   }, [start]);
 

@@ -11,7 +11,7 @@ export async function POST(req: Request) {
 
   const client = await clientHash();
   const [{ n }] = await q<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE client_hash = $1 AND created_at > now() - interval '10 minutes'`, [client]);
-  if (n >= 6) return NextResponse.json({ error: 'Trop de commandes en peu de temps.' }, { status: 429 });
+  if (n >= 30) return NextResponse.json({ error: 'Trop de commandes en peu de temps.' }, { status: 429 });
 
   // Titres et prix relus dans Neon : le navigateur ne fixe jamais un prix.
   const rows = await q<{ id: string; slug: string; title: string; price: number | null; sizes: string[] }>(

@@ -1,4 +1,4 @@
-const V = 'gs-v5';
+const V = 'gs-v7';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(['/offline.html', '/icons/icon-192.png'])).then(() => self.skipWaiting()));
 });
@@ -14,6 +14,9 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/api/images/') || url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then(put)));
   } else if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(put).catch(() => caches.match(req).then((hit) => hit || caches.match('/offline.html'))));
+    const net = fetch(req).then(put);
+    // Réseau lent : après 3 s on montre la dernière version connue.
+    const slow = new Promise((ok) => setTimeout(() => caches.match(req).then((hit) => hit && ok(hit)), 3000));
+    e.respondWith(Promise.race([net, slow]).catch(() => caches.match(req).then((hit) => hit || caches.match('/offline.html'))));
   }
 });
