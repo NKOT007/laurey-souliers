@@ -185,8 +185,5 @@ input,select,textarea{background:var(--beige);border-color:transparent;border-ra
 .coach-card .link{display:block;width:100%;min-height:44px}
 .replay{color:var(--wine);min-height:44px}
 
-.auto-bg{display:flex;align-items:center;gap:.6rem;margin-top:.8rem;font-size:.92rem}
-.auto-bg input{width:20px;height:20px;accent-color:var(--wine)}
-.shot-note{position:absolute;left:.4rem;right:.4rem;bottom:.4rem;font-style:normal;font-size:.8rem;text-align:center;border-radius:99px;padding:.25rem}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
