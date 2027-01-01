@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { fcfa, orderMessage, SHOP, waLink } from '@/lib/shop';
-import Guide, { replayGuide } from './Guide';
+import Guide from './Guide';
 import InstallButton from './InstallButton';
-import { Monogram, Wordmark } from './Logo';
+import { Monogram } from './Logo';
 import { track } from './track';
 
 export type CartItem = { id: string; slug: string; title: string; price: number | null; size: string | null; image: string | null; qty: number };
@@ -27,7 +27,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   function back() {
     let from = false;
     try { sessionStorage.setItem('ls:restore', '1'); from = !!sessionStorage.getItem('ls:from'); } catch {}
-    if (from && history.length > 1) router.back(); else router.push('/#collection');
+    if (from && history.length > 1) router.back(); else router.push('/');
   }
   const [items, setItems] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -78,30 +78,29 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           ? <button className="nav-back" onClick={back}>‹ Boutique</button>
           : <Link href="/" className="brand"><Monogram size={30} />{SHOP.name}</Link>}
         <InstallButton />
-        <button ref={cartRef} className="icon-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>
-          {count > 0 && <b className="badge">{count}</b>}
-        </button>
       </header>
       {children}
-      <footer className="foot">
-        <Wordmark size={28} />
-        <p>Chaussures, sacs et lingerie pour femmes, à {SHOP.city}, région de l’{SHOP.region}, Cameroun.</p>
-        <p>{SHOP.delivery}</p>
-        <p>{SHOP.slogan}.</p>
-        {SHOP.phones.map((p) => <p key={p.wa}><a data-wa href={waLink(`Bonjour ${SHOP.name}, j'ai une question.`, p.wa)}>WhatsApp {p.label}</a></p>)}
-        {path === '/' && <p><button className="replay" onClick={replayGuide}>Revoir le guide</button></p>}
-      </footer>
       {path === '/' && <Guide />}
-      {!path.startsWith('/produit') && (
-        <a data-wa className="wa-fab" href={waLink(`Bonjour ${SHOP.name}, j'aimerais un conseil pour la pointure ou la livraison.`)} target="_blank" rel="noopener" aria-label="Conseil pointure et livraison sur WhatsApp">
-          <WaIcon size={24} />
-        </a>
-      )}
+      <nav className="tabbar glass" aria-label="Menu principal">
+        <Tab href="/" label="Accueil" on={path === '/'} d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />
+        <Tab href="/rayons" label="Rayons" on={path === '/rayons'} d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+        <button ref={cartRef} className="tab cart" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
+          <TabIcon d="M5.5 8h13l-.8 12.5H6.3zM9 8V6.5a3 3 0 0 1 6 0V8" />Panier{count > 0 && <b className="badge">{count}</b>}
+        </button>
+        <Tab href="/contact" label="Contact" on={path === '/contact'} d="M20 12a8 8 0 0 1-11.8 7L4 20l1.2-4A8 8 0 1 1 20 12z" />
+        <Tab href="/a-propos" label="À propos" on={path === '/a-propos'} d="M12 3.5a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 11v5.500M12 7.500v.5" />
+      </nav>
       <WaTracker />
       {open && <CartSheet items={items} setItems={setItems} close={() => setOpen(false)} />}
     </Ctx.Provider>
   );
+}
+
+function TabIcon({ d }: { d: string }) {
+  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+}
+function Tab({ href, label, d, on }: { href: string; label: string; d: string; on: boolean }) {
+  return <Link href={href} className="tab" aria-current={on ? 'page' : undefined}><TabIcon d={d} />{label}</Link>;
 }
 
 function WaTracker() {

@@ -2,14 +2,13 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Category, Product } from '@/lib/data';
-import { fcfa } from '@/lib/shop';
+import ProductGrid, { remember, useRestoreScroll } from './ProductGrid';
 
 type Filters = { search: string; category: number; sort: 'new' | 'asc' | 'desc' };
 const INITIAL: Filters = { search: '', category: 0, sort: 'new' };
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export default function Catalogue({ products, categories }: { products: Product[]; categories: Category[] }) {
-  const tools = useRef<HTMLDivElement>(null);
   const [f, setF] = useState(INITIAL);
   const [ready, setReady] = useState(false);
 
@@ -18,17 +17,7 @@ export default function Catalogue({ products, categories }: { products: Product[
     try { const v = sessionStorage.getItem('ls:filters'); if (v) setF({ ...INITIAL, ...JSON.parse(v) }); } catch {}
     setReady(true);
   }, []);
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      if (!sessionStorage.getItem('ls:restore')) return;
-      const y = Number(sessionStorage.getItem('ls:scroll'));
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        window.scrollTo({ top: y, behavior: 'instant' });
-        sessionStorage.removeItem('ls:restore');
-      }));
-    } catch {}
-  }, [ready]);
+  useRestoreScroll(ready);
   useEffect(() => { if (ready) try { sessionStorage.setItem('ls:filters', JSON.stringify(f)); } catch {} }, [f, ready]);
 
   const shown = useMemo(() => {
@@ -41,30 +30,29 @@ export default function Catalogue({ products, categories }: { products: Product[
   }, [products, f]);
 
   const families = categories.filter((c) => c.visible);
-  const remember = () => { try { sessionStorage.setItem('ls:scroll', String(window.scrollY)); sessionStorage.setItem('ls:from', '1'); } catch {} };
-  const toList = () => document.getElementById('nouveautes')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-
   const pick = (category: number) => {
-    setF((v) => ({ ...v, category: v.category === category ? 0 : category }));
-    if (category !== f.category) requestAnimationFrame(toList);
+    setF((v) => ({ ...v, category }));
+    // On remonte au début de la liste si elle est déjà dépassée.
+    const list = document.getElementById('nouveautes');
+    if (list && (category || list.getBoundingClientRect().top < 0)) requestAnimationFrame(() => list.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   };
+  const toList = () => document.getElementById('nouveautes')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   const current = families.find((c) => c.id === f.category);
   // Photo d'accueil : la dernière chaussure publiée, sinon le dernier article.
   const shoes = families.find((c) => /chauss/i.test(c.name));
   const hero = products.find((p) => p.categoryId === shoes?.id && p.images[0]) ?? products.find((p) => p.images[0]);
 
-  // Les articles apparaissent en douceur quand on arrive dessus.
-  const grid = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const items = grid.current?.querySelectorAll('li');
-    if (!items?.length || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    items.forEach((li) => { if (li.getBoundingClientRect().top > innerHeight) { li.classList.add('wait'); io.observe(li); } });
-    return () => { io.disconnect(); items.forEach((li) => li.classList.remove('wait')); };
-  }, [shown]);
-
   return (
     <section id="collection" aria-label="Collection">
+      {families.length > 0 && (
+        <div className="cats">
+          <div className="segments glass" role="group" aria-label="Nos rayons">
+            {[{ id: 0, name: 'Tout' }, ...families].map((c) => (
+              <button key={c.id} aria-pressed={f.category === c.id} onClick={() => pick(c.id)}>{c.name}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="hero">
         <h1>Chic et belle<span>jusque dans le détail</span></h1>
         {hero && (
@@ -77,25 +65,8 @@ export default function Catalogue({ products, categories }: { products: Product[
       <div className="ribbon" aria-label="Livraison en 30 minutes à Meiganga, expédition partout">
         <div aria-hidden="true">{[0, 1].map((i) => <span key={i}>✦ Livraison en 30 min à Meiganga ✦ Expédition partout </span>)}</div>
       </div>
-      {families.length > 0 && (
-        <>
-          <h2 className="title">Nos rayons</h2>
-          <div className="wins" role="group" aria-label="Catégories">
-            {families.map((c) => {
-              const cover = products.find((p) => p.categoryId === c.id && p.images[0]);
-              return (
-                <button key={c.id} aria-pressed={f.category === c.id} onClick={() => pick(c.id)}>
-                  <i>{cover ? <img src={`/api/images/${cover.images[0]}?t=1`} alt="" /> : <b>✦</b>}</i>
-                  {c.name}
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
       <h2 className="title" id="nouveautes">{current?.name ?? 'Les nouveautés'}</h2>
-      {current && <p className="all"><button onClick={() => setF({ ...f, category: 0 })}>Voir tous les articles</button></p>}
-      {products.length > 6 && <div className="tools" ref={tools}>
+      {products.length > 6 && <div className="tools">
         <input type="search" placeholder="Rechercher un modèle" aria-label="Rechercher un modèle" value={f.search} onChange={(e) => setF({ ...f, search: e.target.value })} />
         <select aria-label="Trier" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value as Filters['sort'] })}>
           <option value="new">Nouveautés</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option>
@@ -104,20 +75,7 @@ export default function Catalogue({ products, categories }: { products: Product[
       {!shown.length ? (
         <p className="empty">{products.length ? (f.search ? 'Aucun article ne correspond. Essayez un autre mot.' : 'Bientôt disponible. Demandez-nous les modèles sur WhatsApp.') : 'La collection se prépare. Demandez les modèles disponibles sur WhatsApp.'}</p>
       ) : (
-        <ul className="grid" ref={grid}>
-          {shown.map((p, i) => (
-            <li key={p.id}>
-              <Link href={`/produit/${p.slug}`} onClick={remember}>
-                <div className="frame">
-                  {p.images[0] && <img src={`/api/images/${p.images[0]}?t=1`} alt={p.title} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
-                </div>
-                <h3>{p.title}</h3>
-                <p>{fcfa(p.price)}</p>
-                <span className="want">Je le veux</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ProductGrid products={shown} />
       )}
     </section>
   );

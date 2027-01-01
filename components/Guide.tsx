@@ -6,9 +6,9 @@ const EVENT = 'gs:guide';
 export const replayGuide = () => window.dispatchEvent(new Event(EVENT));
 
 const STEPS = [
-  { target: '.wins', title: 'Choisissez un rayon', text: 'Touchez Chaussures, Sacs ou Lingerie.' },
+  { target: '.segments', title: 'Nos rayons', text: 'Touchez Chaussures, Sacs ou Lingerie.' },
   { target: '.grid .frame', title: 'Ouvrez un article', text: 'Touchez sa photo pour la voir en grand et choisir votre taille.' },
-  { target: '.bar .icon-btn', title: 'Votre panier', text: 'Vos articles sont ici. Vous commandez ensuite sur WhatsApp.' },
+  { target: '.tabbar .cart', title: 'Votre panier', text: 'Vos articles sont ici. Vous commandez ensuite sur WhatsApp.' },
   { target: '.install', title: 'Gardez la boutique', text: 'Touchez Installer pour l’ajouter à votre écran d’accueil.' },
 ];
 type Box = { left: number; top: number; width: number; height: number };
@@ -49,7 +49,7 @@ export default function Guide() {
       const r = el.getBoundingClientRect(), pad = 6;
       setBox({ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: Math.min(r.height, innerHeight * 0.46) + pad * 2 });
     };
-    window.scrollTo({ top: step.target === '.grid .frame' || step.target === '.wins' ? window.scrollY + el.getBoundingClientRect().top - 140 : 0, behavior: 'instant' });
+    window.scrollTo({ top: step.target === '.grid .frame' ? window.scrollY + el.getBoundingClientRect().top - 140 : 0, behavior: 'instant' });
     place();
     next.current?.focus({ preventScroll: true });
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && stop();

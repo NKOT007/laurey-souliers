@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import type { Category } from '@/lib/data';
+import { SHOP } from '@/lib/shop';
 import { api, json } from './Dashboard';
 
 const SLOTS = ['Photo 1', 'Photo 2', 'Photo 3', 'Photo 4'];
@@ -75,7 +76,7 @@ export default function Publish({ categories, reload }: { categories: Category[]
         <select name="categoryId"><option value="">Sans famille</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       </label>
       {error && <p className="error" role="alert">{error}</p>}
-      {done && <p className="success" role="status">Publié en direct. <a className="link" href={`/produit/${done}`}>Voir la fiche</a></p>}
+      {done && <p className="success" role="status">Publié en direct. <a className="link" href={`${SHOP.url}/produit/${done}`} target="_blank" rel="noopener">Voir la fiche</a></p>}
       <button className="btn" disabled={!!progress}>{progress || 'Publier en direct'}</button>
     </form>
   );

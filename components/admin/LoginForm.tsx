@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import InstallButton from '../InstallButton';
 import { Monogram } from '../Logo';
 
 export default function LoginForm() {
@@ -16,12 +17,13 @@ export default function LoginForm() {
   }
   return (
     <main className="login">
-      <form onSubmit={submit} className="panel">
+      <form onSubmit={submit} className="panel glass">
         <Monogram size={64} />
         <h1>Espace Golden Shop</h1>
         <label className="field">Mot de passe<input type="password" name="password" required autoComplete="current-password" autoFocus /></label>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
+        <InstallButton name="GS Admin" label="Installer l’app admin" className="btn ghost-btn" />
       </form>
     </main>
   );

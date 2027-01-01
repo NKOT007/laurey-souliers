@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 type Prompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 /** Proposé seulement dans le navigateur, jamais dans l'application installée. */
-export default function InstallButton() {
+export default function InstallButton({ name = 'Golden Shop', label = 'Installer', className = 'install' }: { name?: string; label?: string; className?: string }) {
   const [show, setShow] = useState(false);
   const [event, setEvent] = useState<Prompt | null>(null);
   const [help, setHelp] = useState<'ios' | 'other' | null>(null);
@@ -36,11 +36,11 @@ export default function InstallButton() {
   if (!show) return null;
   return (
     <>
-      <button className="install" onClick={install}>Installer</button>
+      <button type="button" className={className} onClick={install}>{label}</button>
       {help && createPortal(
         <div className="overlay" onClick={() => setHelp(null)}>
           <aside className="sheet" role="dialog" aria-modal="true" aria-label="Installer l’application" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-head"><h2>Installer Golden Shop</h2><button className="link" onClick={() => setHelp(null)}>Fermer</button></div>
+            <div className="sheet-head"><h2>Installer {name}</h2><button className="link" onClick={() => setHelp(null)}>Fermer</button></div>
             {help === 'ios' ? (
               <ol className="how">
                 <li>Ouvrez cette page dans <strong>Safari</strong>.</li>

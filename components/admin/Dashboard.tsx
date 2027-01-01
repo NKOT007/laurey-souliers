@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import type { Category, Product } from '@/lib/data';
-import { fcfa, type Line } from '@/lib/shop';
+import { fcfa, SHOP, type Line } from '@/lib/shop';
+import InstallButton from '../InstallButton';
 import { Wordmark } from '../Logo';
 import Publish from './Publish';
 import Products from './Products';
@@ -13,7 +14,14 @@ export type Overview = {
   products: Product[]; categories: Category[];
 };
 export const STATUS: Record<string, string> = { whatsapp_sent: 'Envoyée sur WhatsApp', discussing: 'En discussion', confirmed_delivered: 'Confirmée et livrée' };
-const VIEWS = { home: 'Tableau de bord', publish: 'Publier', orders: 'Commandes', products: 'Modèles' };
+const VIEWS = { home: 'Accueil', publish: 'Publier', orders: 'Commandes', products: 'Modèles', more: 'Plus' };
+const ICONS = {
+  home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
+  publish: 'M12 5v14M5 12h14',
+  orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  products: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+};
 type View = keyof typeof VIEWS;
 
 export async function api(url: string, init?: RequestInit) {
@@ -29,42 +37,20 @@ export default function Dashboard() {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState('');
   const [view, setView] = useState<View>('home');
-  const [drop, setDrop] = useState<'' | 'bell' | 'me' | 'menu'>('');
 
   const load = useCallback(() => api('/api/admin/overview').then((d) => { setData(d); setError(''); }).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); const t = setInterval(() => document.visibilityState === 'visible' && load(), 30000); return () => clearInterval(t); }, [load]);
 
-  const go = (v: View) => { setView(v); setDrop(''); window.scrollTo(0, 0); load(); };
+  const go = (v: View) => { setView(v); window.scrollTo(0, 0); load(); };
   const logout = async () => { await fetch('/api/admin/logout', { method: 'POST' }); window.location.href = '/admin/connexion'; };
   const fresh = data?.orders.filter((o) => o.status === 'whatsapp_sent') ?? [];
-  const toggle = (d: typeof drop) => setDrop(drop === d ? '' : d);
 
   return (
     <div className="admin">
       <header className="bar glass">
         <button className="plain" onClick={() => go('home')} aria-label="Tableau de bord"><Wordmark size={30} /></button>
-        <div className="bar-actions">
-          <button className="icon-btn" onClick={() => toggle('bell')} aria-expanded={drop === 'bell'} aria-label={`Notifications : ${fresh.length} nouvelle(s) commande(s)`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4l2-2Zm4 4a2 2 0 0 0 4 0" /></svg>
-            {fresh.length > 0 && <b className="badge">{fresh.length}</b>}
-          </button>
-          <button className="icon-btn avatar" onClick={() => toggle('me')} aria-expanded={drop === 'me'} aria-label="Profil Golden Shop">G</button>
-          <button className="icon-btn" onClick={() => toggle('menu')} aria-expanded={drop === 'menu'} aria-label="Menu">
-            <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-          </button>
-        </div>
-        {drop && (
-          <div className="drop">
-            {drop === 'bell' && (fresh.length ? fresh.slice(0, 6).map((o) => <button key={o.id} onClick={() => go('orders')}>Commande {o.reference}{o.city ? `, ${o.city}` : ''}</button>) : <p>Aucune nouvelle commande.</p>)}
-            {drop === 'me' && <><p><strong>Golden Shop</strong><br />Gérante, Meiganga</p><button onClick={logout}>Se déconnecter</button></>}
-            {drop === 'menu' && <>{(Object.keys(VIEWS) as View[]).map((v) => <button key={v} onClick={() => go(v)}>{VIEWS[v]}</button>)}<a href="/">Voir la boutique</a><button onClick={logout}>Se déconnecter</button></>}
-          </div>
-        )}
+        <InstallButton name="GS Admin" label="Installer l’app admin" />
       </header>
-
-      <nav className="tabs" aria-label="Sections">
-        {(Object.keys(VIEWS) as View[]).map((v) => <button key={v} aria-current={view === v} onClick={() => go(v)}>{v === 'home' ? 'Accueil' : VIEWS[v]}</button>)}
-      </nav>
 
       <main>
         {error && <p className="error" role="alert">{error}</p>}
@@ -88,10 +74,27 @@ export default function Dashboard() {
           <Publish categories={data.categories} reload={load} />
         ) : view === 'orders' ? (
           <Orders orders={data.orders} reload={load} setError={setError} />
-        ) : (
+        ) : view === 'products' ? (
           <Products products={data.products} categories={data.categories} reload={load} />
+        ) : (
+          <>
+            <h1>Plus</h1>
+            <button className="btn ghost-btn" onClick={() => go('products')}>Gérer les rayons</button>
+            <a className="btn ghost-btn" href={SHOP.url} target="_blank" rel="noopener">Voir la boutique</a>
+            <button className="btn" onClick={logout}>Se déconnecter</button>
+          </>
         )}
       </main>
+
+      <nav className="tabbar glass" aria-label="Sections">
+        {(Object.keys(VIEWS) as View[]).map((v) => (
+          <button key={v} className={v === 'publish' ? 'tab add' : 'tab'} aria-current={view === v ? 'page' : undefined} onClick={() => go(v)}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[v]} /></svg>
+            {VIEWS[v]}
+            {v === 'orders' && fresh.length > 0 && <b className="badge">{fresh.length}</b>}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default function ProductPanel({ product: p }: { product: Product }) {
   function back() {
     let from = false;
     try { sessionStorage.setItem('ls:restore', '1'); from = !!sessionStorage.getItem('ls:from'); } catch {}
-    if (from && history.length > 1) router.back(); else router.push('/#collection');
+    if (from && history.length > 1) router.back(); else router.push('/');
   }
   async function addToCart() {
     if (p.sizes.length && !size) { setWarn(true); return; }
