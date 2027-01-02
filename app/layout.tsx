@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: { default: 'Golden Shop | Chaussures, sacs et lingerie à Meiganga', template: '%s | Golden Shop' },
   description,
   manifest: '/manifest.json',
+  verification: { google: 'Hkr3nksleGHLmYfrvTpPygVGW-4f-BonYeJJpYJoxdw' },
   icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'Golden Shop', statusBarStyle: 'default' },
   openGraph: { type: 'website', locale: 'fr_CM', siteName: SHOP.name, description, images: ['/icons/icon-512.png'] },
