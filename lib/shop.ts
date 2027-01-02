@@ -2,6 +2,8 @@ export const SHOP = {
   name: 'Golden Shop',
   slogan: 'Chic et belle, l’élégance dans le détail',
   delivery: 'Livraison à Meiganga en 30 minutes. Expédition partout, aux frais du client.',
+  facebook: 'https://www.facebook.com/laurey.larose',
+  snapchat: 'Laureine ngo',
   city: 'Meiganga',
   region: 'Adamaoua',
   // Les deux numéros reçoivent les commandes.

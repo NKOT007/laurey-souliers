@@ -12,6 +12,7 @@ export default async function Home() {
     <main className="home">
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'ClothingStore', name: SHOP.name, url: SHOP.url, slogan: SHOP.slogan,
+        sameAs: [SHOP.facebook],
         telephone: SHOP.phones.map((p) => `+${p.wa}`),
         image: `${SHOP.url}/icons/icon-512.png`, currenciesAccepted: 'XAF',
         address: { '@type': 'PostalAddress', addressLocality: 'Meiganga', addressRegion: 'Adamaoua', addressCountry: 'CM' },

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { fcfa, orderMessage, SHOP, waLink } from '@/lib/shop';
+import Footer from './Footer';
 import Guide from './Guide';
 import InstallButton from './InstallButton';
 import { Monogram } from './Logo';
@@ -84,6 +85,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <InstallButton />
       </header>
       {children}
+      <Footer />
       {path === '/' && <Guide />}
       <nav className="tabbar glass" aria-label="Menu principal">
         <Tab href="/" label="Accueil" on={path === '/'} d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />
