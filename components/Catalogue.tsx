@@ -50,7 +50,7 @@ export default function Catalogue({ products, categories }: { products: Product[
         </div>
       )}
       <div className="hero">
-        <h1>Chic et belle<span>jusque dans le détail</span></h1>
+        <h1>Mode, élégance,<br />qualité</h1>
         {hero && (
           <Link className="hero-photo" href={`/produit/${hero.slug}`} onClick={remember} aria-label={hero.title}>
             <img src={`/api/images/${hero.images[0]}`} alt={hero.title} fetchPriority="high" />

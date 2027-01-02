@@ -1,13 +1,15 @@
-// Génère les icônes PWA à partir de public/brand/monogram.svg
-import { readFile } from 'node:fs/promises';
+// Génère les icônes PWA à partir du logo public/brand/app-icon.png
 import sharp from 'sharp';
-const svg = await readFile('public/brand/monogram.svg');
-for (const [name, size, ratio] of [['icon-192', 192, 0.72], ['icon-512', 512, 0.72], ['maskable-512', 512, 0.56], ['apple-touch-icon', 180, 0.68]]) {
+const source = 'public/brand/app-icon.png';
+const { data } = await sharp(source).extract({ left: 512, top: 30, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+const background = { r: data[0], g: data[1], b: data[2], alpha: 1 };
+const art = async (size) => sharp(source).resize(size, size).png().toBuffer();
+const canvas = (size) => sharp({ create: { width: size, height: size, channels: 4, background } });
+// « maskable » : Android découpe les bords, le logo est donc réduit.
+for (const [name, size, ratio] of [['icon-192', 192, 1], ['icon-512', 512, 1], ['maskable-512', 512, 0.86], ['apple-touch-icon', 180, 1]]) {
   const inner = Math.round(size * ratio);
-  const mark = await sharp(svg, { density: 72 * (inner / 64) }).resize(inner, inner).png().toBuffer();
-  await sharp({ create: { width: size, height: size, channels: 4, background: '#0f4a37' } }).composite([{ input: mark }]).png().toFile(`public/icons/${name}.png`);
+  await canvas(size).composite([{ input: await art(inner) }]).png().toFile(`public/icons/${name}.png`);
 }
-console.log('Icônes générées.');
 // Mêmes icônes avec le bandeau « ADMIN » pour l'application de la gérante.
 // Les lettres sont tracées, pour ne dépendre d'aucune police installée.
 const letters = (x, y, h) => {
@@ -22,12 +24,14 @@ const letters = (x, y, h) => {
   const total = 5 * w + 4 * g;
   return `<g transform="translate(${x - total / 2} ${y})" fill="none" stroke="#0f3b2e" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round">${paths.map((d, i) => `<path transform="translate(${i * (w + g)} 0)" d="${d}"/>`).join('')}</g>`;
 };
-for (const [name, size, top, ratio] of [['admin-192', 192, 0.7, 0.56], ['admin-512', 512, 0.7, 0.56], ['admin-maskable-512', 512, 0.62, 0.42], ['admin-apple', 180, 0.7, 0.56]]) {
-  const inner = Math.round(size * ratio);
-  const mark = await sharp(svg, { density: 72 * (inner / 64) }).resize(inner, inner).png().toBuffer();
+for (const [name, size] of [['admin-192', 192], ['admin-512', 512], ['admin-maskable-512', 512], ['admin-apple', 180]]) {
   const safe = name.includes('maskable');
-  const bw = size * (safe ? 0.66 : 0.88), bh = size * 0.2, bx = (size - bw) / 2, by = size * top;
+  const inner = Math.round(size * (safe ? 0.68 : 0.82));
+  const bw = size * (safe ? 0.52 : 0.8), bh = size * (safe ? 0.14 : 0.2), bx = (size - bw) / 2, by = size * (safe ? 0.69 : 0.74);
   const band = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${bh / 2}" fill="#f1d684"/>${letters(size / 2, by + bh * 0.26, bh * 0.48)}</svg>`);
-  await sharp({ create: { width: size, height: size, channels: 4, background: '#0f4a37' } })
-    .composite([{ input: mark, top: Math.round(size * (safe ? 0.2 : 0.09)), left: Math.round((size - inner) / 2) }, { input: band }]).png().toFile(`public/icons/${name}.png`);
+  await canvas(size).composite([
+    { input: await art(inner), top: Math.round(size * (safe ? 0.08 : 0)), left: Math.round((size - inner) / 2) },
+    { input: band },
+  ]).png().toFile(`public/icons/${name}.png`);
 }
+console.log('Icônes générées.');
