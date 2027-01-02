@@ -4,6 +4,7 @@ import { JsonLd } from '@/lib/jsonld';
 import { SHOP } from '@/lib/shop';
 
 export const revalidate = 300;
+export const metadata = { alternates: { canonical: '/' } };
 
 export default async function Home() {
   const [products, categories] = await Promise.all([listProducts(), listCategories()]);

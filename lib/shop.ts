@@ -9,7 +9,7 @@ export const SHOP = {
     { label: '683 54 66 95', wa: '237683546695' },
     { label: '698 48 31 38', wa: '237698483138' },
   ],
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://laurey-souliers.vercel.app',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://golden-shop-meiganga.vercel.app',
   cities: ['Meiganga', 'Ngaoundéré', 'Garoua', 'Bertoua', 'Yaoundé', 'Douala'],
 };
 export const ASK = 'À voir sur WhatsApp';
